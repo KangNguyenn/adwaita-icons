@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an Adwaita-compatible six-tone color mapping from an accent HEX."""
-
+"""Generate a dynamic Adwaita accent palette from a validated HEX color."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +10,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# These are the six accent blues used by Adwaita Colors' current variants.conf.
+# Keep these six original anchors first and unchanged. They are the Adwaita
+# folder/status accent palette from Adwaita Colors' pinned blue source.
 SOURCE_COLORS = (
     "#3f8ae5",
     "#438de6",
@@ -20,12 +20,25 @@ SOURCE_COLORS = (
     "#afd4ff",
     "#c0d5ea",
 )
+
+# Additional accent tones present in the pinned Adwaita-Colors blue app and
+# mimetype source SVGs. Other blue-looking values (for example brand/semantic
+# colors such as Python blue, calendar category colors, and network states)
+# are deliberately not included.
+EXTENDED_SOURCE_COLORS = (
+    "#1a5fb4",  # darker accent/shadow used by bundled icons
+    "#3584e4",  # primary app/mimetype blue
+    "#98c1f1",  # light highlight (executable mimetype)
+    "#99c1f1",  # light highlight (model mimetype)
+    "#1c71d8",  # Nautilus icon accent stripe in the pinned blue asset
+)
+ALL_SOURCE_COLORS = tuple(dict.fromkeys(SOURCE_COLORS + EXTENDED_SOURCE_COLORS))
 REFERENCE_COLOR = "#438de6"
-HEX_RE = re.compile(r"^#?(?:[0-9a-fA-F]{6})$")
+HEX_RE = re.compile(r"^#?[0-9a-fA-F]{6}$")
 
 
 def normalize_hex(value: str) -> str:
-    """Return a normalized #RRGGBB value or raise ValueError."""
+    """Return a normalized #rrggbb value or raise ValueError."""
     value = value.strip()
     if not HEX_RE.fullmatch(value):
         raise ValueError(f"Invalid accent color {value!r}; expected #RRGGBB")
@@ -38,38 +51,33 @@ def clamp(value: float, low: float, high: float) -> float:
 
 def hex_to_hsl(value: str) -> tuple[float, float, float]:
     rgb = tuple(int(value[i : i + 2], 16) / 255.0 for i in (1, 3, 5))
-    # colorsys returns HLS, not HSL.
     hue, lightness, saturation = colorsys.rgb_to_hls(*rgb)
     return hue, saturation, lightness
 
 
 def hsl_to_hex(hue: float, saturation: float, lightness: float) -> str:
-    rgb = colorsys.hls_to_rgb(hue % 1.0, clamp(lightness, 0.08, 0.94), clamp(saturation, 0.0, 1.0))
-    channels = tuple(round(channel * 255) for channel in rgb)
-    return "#" + "".join(f"{channel:02x}" for channel in channels)
+    rgb = colorsys.hls_to_rgb(
+        hue % 1.0,
+        clamp(lightness, 0.08, 0.94),
+        clamp(saturation, 0.0, 1.0),
+    )
+    return "#" + "".join(f"{round(channel * 255):02x}" for channel in rgb)
 
 
 def build_mapping(accent: str) -> dict[str, Any]:
-    """Shift the source palette to the accent hue while preserving tonal offsets.
+    """Shift accent hue and retain each source color's HSL offsets.
 
-    The middle Adwaita blue (#438de6) anchors the palette. Each source tone keeps
-    its relative HSL lightness and saturation compared with that anchor, while
-    adopting the requested accent hue and saturation. This retains separate
-    dark/light tones for gradients instead of replacing every source blue with
-    one flat color.
+    The original six mappings are calculated with the original algorithm and
+    reference anchor. Extending the source list does not alter those results.
     """
     accent = normalize_hex(accent)
     target_h, target_s, target_l = hex_to_hsl(accent)
-    ref_h, ref_s, ref_l = hex_to_hsl(REFERENCE_COLOR)
-    del ref_h  # The source hue is intentionally replaced with the accent hue.
+    _ref_h, ref_s, ref_l = hex_to_hsl(REFERENCE_COLOR)
 
     mapping: dict[str, str] = {}
-    for source in SOURCE_COLORS:
+    for source in ALL_SOURCE_COLORS:
         _source_h, source_s, source_l = hex_to_hsl(source)
-        if ref_s > 0.0001:
-            saturation_ratio = source_s / ref_s
-        else:  # Defensive; the fixed Adwaita reference is saturated.
-            saturation_ratio = 1.0
+        saturation_ratio = source_s / ref_s if ref_s > 0.0001 else 1.0
         new_s = clamp(target_s * saturation_ratio, 0.0, 1.0)
         new_l = clamp(target_l + (source_l - ref_l), 0.08, 0.94)
         mapping[source] = hsl_to_hex(target_h, new_s, new_l)
@@ -87,7 +95,6 @@ def main() -> int:
     parser.add_argument("accent", help="Accent color in #RRGGBB or RRGGBB form")
     parser.add_argument("--output", type=Path, help="Write JSON mapping to this path (stdout if omitted)")
     args = parser.parse_args()
-
     try:
         result = build_mapping(args.accent)
     except ValueError as exc:

@@ -15,15 +15,33 @@ class ColorTests(unittest.TestCase):
         self.assertEqual(color.normalize_hex("#D580A5"), "#d580a5")
 
     def test_rejects_invalid_hex(self):
-        for value in ("red", "#123", "#12345678", "12345g"):
+        for value in ("red", "#123", "#12345678", "12345g", "#12 3456"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 color.normalize_hex(value)
 
-    def test_mapping_has_all_six_source_colors(self):
-        mapping = color.build_mapping("#D580A5")
-        self.assertEqual(set(mapping["mapping"]), set(color.SOURCE_COLORS))
-        self.assertEqual(mapping["accent"], "#d580a5")
-        self.assertEqual(len(set(mapping["mapping"].values())), 6)
+    def test_original_six_mapping_is_unchanged(self):
+        expected = {
+            "#3f8ae5": "#d47ca2",
+            "#438de6": "#d580a5",
+            "#62a0ea": "#de9ab8",
+            "#a4caee": "#edd1dd",
+            "#afd4ff": "#f9e1eb",
+            "#c0d5ea": "#f2e4ea",
+        }
+        result = color.build_mapping("#D580A5")
+        self.assertEqual({k: result["mapping"][k] for k in color.SOURCE_COLORS}, expected)
+
+    def test_extended_mapping_contains_bundled_blue_anchors(self):
+        result = color.build_mapping("#79B88C")
+        self.assertEqual(set(result["mapping"]), set(color.ALL_SOURCE_COLORS))
+        self.assertTrue(set(color.EXTENDED_SOURCE_COLORS).issubset(result["mapping"]))
+        self.assertEqual(result["accent"], "#79b88c")
+        self.assertEqual(result["algorithm"], "hsl-anchor-offset-v1")
+
+    def test_semantic_blue_and_brand_colors_are_not_mapped(self):
+        self.assertNotIn("#306998", color.ALL_SOURCE_COLORS)  # Python brand blue
+        self.assertIn("#1c71d8", color.ALL_SOURCE_COLORS)  # Nautilus accent stripe
+        self.assertNotIn("#cb2b31", color.ALL_SOURCE_COLORS)
 
     def test_different_accents_produce_different_palettes(self):
         pink = color.build_mapping("#D580A5")["mapping"]
