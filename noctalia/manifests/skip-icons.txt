@@ -1,0 +1,6 @@
+# Accent-colored blue details in these icons are semantic, not the theme accent.
+network-server.svg
+network-workgroup.svg
+user-trash.svg
+user-trash-empty.svg
+user-trash-full.svg
