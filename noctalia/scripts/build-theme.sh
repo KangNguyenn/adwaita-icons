@@ -66,7 +66,7 @@ places_args=(--source-dir "$source_places" --mapping "$mapping" --output-dir "$o
 [[ -n "$manifest" ]] && places_args+=(--manifest "$manifest")
 python3 "$recolor" "${places_args[@]}"
 if [[ -n "$source_status" ]]; then
-  python3 "$recolor" --source-dir "$source_status" --mapping "$mapping" --output-dir "$output/scalable/status" --allow-missing --allow-empty
+  python3 "$recolor" --source-dir "$source_status" --mapping "$mapping" --output-dir "$output/scalable/status" --skip-list "$skip_list" --allow-missing --allow-empty
 fi
 python3 "$recolor" --source-dir "$assets_dir/apps" --mapping "$mapping" --output-dir "$output/scalable/apps" --copy-unchanged
 python3 "$recolor" --source-dir "$assets_dir/mimetypes" --mapping "$mapping" --output-dir "$output/scalable/mimetypes" --copy-unchanged

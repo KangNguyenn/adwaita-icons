@@ -44,8 +44,25 @@ first_hash="$(sha256sum "$theme/scalable/places/folder.svg" | cut -d' ' -f1)"
 bash "$root/noctalia/apply.sh"
 second_hash="$(sha256sum "$theme/scalable/places/folder.svg" | cut -d' ' -f1)"
 [[ "$first_hash" == "$second_hash" ]]
+# If Noctalia is still selected, undo restores the icon theme captured on first apply.
+bash "$root/noctalia/undo.sh"
+[[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Adwaita" ]]
+[[ ! -e "$theme" ]]
+
+# A user who selected another theme after applying must keep that choice.
+bash "$root/noctalia/apply.sh"
 printf 'Papirus\n' > "$MOCK_GSETTINGS_STATE"
 bash "$root/noctalia/undo.sh"
 [[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Papirus" ]]
 [[ ! -e "$theme" ]]
+
+# Never replace an existing theme that is not marked as owned by this project.
+mkdir -p "$theme"
+printf 'keep me\n' > "$theme/user-owned.txt"
+if bash "$root/noctalia/apply.sh"; then
+  echo "apply.sh unexpectedly replaced an unmanaged theme." >&2
+  exit 1
+fi
+[[ "$(cat "$theme/user-owned.txt")" == "keep me" ]]
+[[ ! -e "$theme/.adwaita-noctalia-managed" ]]
 echo 'Apply/undo integration test passed.'
