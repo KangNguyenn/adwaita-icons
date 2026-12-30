@@ -8,6 +8,9 @@ export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
 export ADWAITA_ICON_DIR="$root/tests/fixtures/adwaita"
+export ADWAITA_NOCTALIA_ASSETS_DIR="$root/tests/fixtures/bundled-assets"
+export ADWAITA_NOCTALIA_SKIP_LIST="$root/noctalia/manifests/skip-icons.txt"
+export ADWAITA_NOCTALIA_ALIAS_FILE="$root/noctalia/manifests/mimetypes/aliases.txt"
 mockbin="$tmp/mockbin"
 mkdir -p "$mockbin"
 cat > "$mockbin/gsettings" <<'MOCK'
@@ -33,12 +36,16 @@ printf '#79B88C\n' > "$XDG_CACHE_HOME/noctalia/adwaita-icons/colors-final"
 bash "$root/noctalia/apply.sh"
 theme="$XDG_DATA_HOME/icons/Adwaita-Noctalia"
 [[ -f "$theme/index.theme" && -f "$theme/.adwaita-noctalia-managed" ]]
+[[ -f "$theme/scalable/apps/sample-accent.svg" ]]
+[[ -f "$theme/scalable/mimetypes/x-office-document.svg" ]]
+[[ -f "$theme/scalable/status/network-transmit-receive.svg" ]]
 [[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Adwaita-Noctalia" ]]
 first_hash="$(sha256sum "$theme/scalable/places/folder.svg" | cut -d' ' -f1)"
 bash "$root/noctalia/apply.sh"
 second_hash="$(sha256sum "$theme/scalable/places/folder.svg" | cut -d' ' -f1)"
 [[ "$first_hash" == "$second_hash" ]]
+printf 'Papirus\n' > "$MOCK_GSETTINGS_STATE"
 bash "$root/noctalia/undo.sh"
-[[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Adwaita" ]]
+[[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Papirus" ]]
 [[ ! -e "$theme" ]]
 echo 'Apply/undo integration test passed.'

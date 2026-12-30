@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs><linearGradient id="folder"><stop offset="0" stop-color="#a4caee"/><stop offset="1" stop-color="#438de6"/></linearGradient></defs>
-  <path fill="#3f8ae5" d="M10 30h40l8 8h60v70H10z"/>
-  <path style="fill:#62a0ea;stroke:#c0d5ea" d="M12 48h104v54H12z"/>
-  <path fill="#afd4ff" d="M20 56h88v8H20z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg"><path fill="#438de6" d="M0 0h1z"/><path fill="#a4caee" d="M0 0h1z"/></svg>
