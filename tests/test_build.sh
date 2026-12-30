@@ -30,7 +30,7 @@ done
 [[ ! -e "$theme/scalable/places/network-server.svg" ]]
 [[ ! -e "$theme/scalable/places/network-workgroup.svg" ]]
 [[ ! -e "$theme/scalable/places/user-trash.svg" ]]
-if grep -Rqi '#438de6\|#3f8ae5\|#a4caee\|#3584e4\|#1a5fb4\|#98c1f1\|#99c1f1' \
+if grep -Rqi '#438de6\|#3f8ae5\|#a4caee\|#3584e4\|#1a5fb4\|#98c1f1\|#99c1f1\|#b3d3f9\|#d7e8fc' \
   "$theme/scalable/places" "$theme/scalable/status" "$theme/scalable/apps" "$theme/scalable/mimetypes"; then
   echo "Original accent colors remain in generated SVG outputs." >&2
   exit 1
