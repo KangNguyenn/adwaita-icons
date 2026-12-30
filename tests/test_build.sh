@@ -15,7 +15,10 @@ bash "$root/noctalia/scripts/build-theme.sh" \
 [[ -f "$tmp/Adwaita-Noctalia/.adwaita-noctalia-managed" ]]
 [[ -f "$tmp/Adwaita-Noctalia/scalable/places/folder.svg" ]]
 [[ -f "$tmp/Adwaita-Noctalia/scalable/places/folder-download.svg" ]]
-! grep -Rqi '#438de6\|#3f8ae5\|#a4caee' "$tmp/Adwaita-Noctalia/scalable/places"
+if grep -Rqi '#438de6\|#3f8ae5\|#a4caee' "$tmp/Adwaita-Noctalia/scalable/places"; then
+  echo "Original accent colors remain in the generated theme." >&2
+  exit 1
+fi
 grep -q 'Inherits=Adwaita,hicolor' "$tmp/Adwaita-Noctalia/index.theme"
 
 # Simulate an older system Adwaita package with only the primary folder icon.
