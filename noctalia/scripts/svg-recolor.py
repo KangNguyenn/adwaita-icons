@@ -111,10 +111,16 @@ def iter_sources(
     manifest: Path | None,
     skip_list: set[str],
     allow_missing: bool,
+    allowed_root: Path | None = None,
 ) -> Iterator[tuple[str, Path]]:
     root = source_dir.resolve(strict=True)
+    boundary = (allowed_root or source_dir).resolve(strict=True)
     if not root.is_dir():
         raise ValueError(f"Source path is not a directory: {source_dir}")
+    try:
+        root.relative_to(boundary)
+    except ValueError as exc:
+        raise ValueError(f"Source directory escapes allowed root: {root} -> {boundary}") from exc
 
     if manifest:
         relative_paths = read_manifest(manifest)
@@ -140,9 +146,9 @@ def iter_sources(
             raise ValueError(f"SVG source does not exist: {unresolved}")
         resolved = unresolved.resolve(strict=True)
         try:
-            resolved.relative_to(root)
+            resolved.relative_to(boundary)
         except ValueError as exc:
-            raise ValueError(f"Symlink escapes source directory: {relative} -> {resolved}") from exc
+            raise ValueError(f"Symlink escapes allowed root: {relative} -> {resolved}") from exc
         if not resolved.is_file():
             raise ValueError(f"SVG source is not a regular file: {relative}")
         yield relative, resolved
@@ -157,10 +163,11 @@ def process_tree(
     skip_list: set[str] | None = None,
     allow_missing: bool = False,
     copy_unchanged: bool = False,
+    allowed_root: Path | None = None,
 ) -> tuple[int, int, int]:
     output_dir.mkdir(parents=True, exist_ok=True)
     processed = changed = occurrences = 0
-    for relative, source in iter_sources(source_dir, manifest, skip_list or set(), allow_missing):
+    for relative, source in iter_sources(source_dir, manifest, skip_list or set(), allow_missing, allowed_root):
         destination = output_dir.joinpath(*PurePosixPath(relative).parts)
         count = recolor_file(source, destination, mapping, copy_unchanged=copy_unchanged)
         if count == 0 and not copy_unchanged:
@@ -174,6 +181,7 @@ def process_tree(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", required=True, type=Path)
+    parser.add_argument("--allowed-root", type=Path, help="Optional shared root that internal symlinks may target")
     parser.add_argument("--mapping", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--manifest", type=Path, help="Optional explicit SVG manifest; default scans recursively")
@@ -193,6 +201,7 @@ def main() -> int:
             skip_list=read_skip_list(args.skip_list),
             allow_missing=args.allow_missing,
             copy_unchanged=args.copy_unchanged,
+            allowed_root=args.allowed_root,
         )
         if processed == 0 and not args.allow_empty:
             raise ValueError(f"No SVG files were emitted from {args.source_dir}")

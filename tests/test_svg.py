@@ -78,6 +78,31 @@ class SvgTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(svg.iter_sources(source_dir, None, set(), False))
 
+
+    def test_symlink_between_adwaita_contexts_is_allowed_with_shared_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            scalable = Path(directory) / "scalable"
+            places = scalable / "places"
+            status = scalable / "status"
+            places.mkdir(parents=True)
+            status.mkdir()
+            (places / "folder.svg").write_text("<svg/>", encoding="utf-8")
+            (status / "folder-open.svg").symlink_to("../places/folder.svg")
+            entries = list(svg.iter_sources(status, None, set(), False, scalable))
+            self.assertEqual(entries, [("folder-open.svg", (places / "folder.svg").resolve())])
+
+    def test_symlink_outside_shared_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scalable = root / "scalable"
+            status = scalable / "status"
+            status.mkdir(parents=True)
+            outside = root / "outside.svg"
+            outside.write_text("<svg/>", encoding="utf-8")
+            (status / "escape.svg").symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "Symlink escapes allowed root"):
+                list(svg.iter_sources(status, None, set(), False, scalable))
+
     def test_skip_list_omits_exact_relative_paths(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "source"

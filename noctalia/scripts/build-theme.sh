@@ -12,7 +12,7 @@ Usage: build-theme.sh --source-theme DIR --mapping FILE --output DIR [options]
 USAGE
 }
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source_theme=""; source_places=""; source_status=""
+source_theme=""; source_places=""; source_status=""; source_scalable=""
 assets_dir="$script_dir/../assets"
 mapping=""; output=""
 skip_list="$script_dir/../manifests/skip-icons.txt"
@@ -39,8 +39,9 @@ done
   echo "Bundled assets must contain apps/ and mimetypes/: $assets_dir" >&2; exit 1;
 }
 if [[ -n "$source_theme" ]]; then
-  source_places="$source_theme/scalable/places"
-  source_status="$source_theme/scalable/status"
+  source_scalable="$source_theme/scalable"
+  source_places="$source_scalable/places"
+  source_status="$source_scalable/status"
 fi
 [[ -d "$source_places" ]] || { echo "Adwaita places directory not found: $source_places" >&2; exit 1; }
 if [[ -z "$source_status" ]]; then
@@ -64,9 +65,12 @@ mkdir -p "$output/scalable/places" "$output/scalable/status" "$output/scalable/a
 recolor="$script_dir/svg-recolor.py"
 places_args=(--source-dir "$source_places" --mapping "$mapping" --output-dir "$output/scalable/places" --skip-list "$skip_list" --allow-empty)
 [[ -n "$manifest" ]] && places_args+=(--manifest "$manifest")
+[[ -n "$source_scalable" ]] && places_args+=(--allowed-root "$source_scalable")
 python3 "$recolor" "${places_args[@]}"
 if [[ -n "$source_status" ]]; then
-  python3 "$recolor" --source-dir "$source_status" --mapping "$mapping" --output-dir "$output/scalable/status" --skip-list "$skip_list" --allow-missing --allow-empty
+  status_args=(--source-dir "$source_status" --mapping "$mapping" --output-dir "$output/scalable/status" --skip-list "$skip_list" --allow-missing --allow-empty)
+  [[ -n "$source_scalable" ]] && status_args+=(--allowed-root "$source_scalable")
+  python3 "$recolor" "${status_args[@]}"
 fi
 python3 "$recolor" --source-dir "$assets_dir/apps" --mapping "$mapping" --output-dir "$output/scalable/apps" --copy-unchanged
 python3 "$recolor" --source-dir "$assets_dir/mimetypes" --mapping "$mapping" --output-dir "$output/scalable/mimetypes" --copy-unchanged
