@@ -2,9 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,75 +16,76 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Install shellcheck
+      - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install --yes shellcheck
-
       - name: Check Python syntax
         run: python -m compileall -q noctalia/scripts tests
-
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
-
-      - name: Run theme build test
+      - name: Run multi-context theme build
         run: bash tests/test_build.sh
-
       - name: Run apply/undo integration test
         run: bash tests/test_apply.sh
-
       - name: Lint shell scripts
         run: shellcheck noctalia/apply.sh noctalia/undo.sh noctalia/scripts/*.sh tests/*.sh scripts/*.sh
-
-      - name: Validate template TOML and required files
+      - name: Validate SVG, MIME aliases, and Noctalia template
         run: |
           python - <<'PY'
           import pathlib
           import tomllib
-          root = pathlib.Path("noctalia")
-          required = [
-              "colors", "README.md", "apply.sh", "undo.sh",
-              "scripts/color.py", "scripts/svg-recolor.py",
-              "scripts/build-theme.sh", "scripts/install-theme.sh",
-              "user-template.toml.example",
-              "manifests/folders/standard.txt",
-              "manifests/folders/custom.txt",
-          ]
-          missing = [item for item in required if not (root / item).is_file()]
-          if missing:
-              raise SystemExit(f"Missing Noctalia files: {missing}")
-          manifest = (root / "manifests/folders/standard.txt").read_text().splitlines()
-          entries = [
-              line.strip() for line in manifest
-              if line.strip() and not line.lstrip().startswith("#")
-          ]
-          if not entries or any("/" in item or ".." in item for item in entries):
-              raise SystemExit("Invalid standard folder manifest")
-          if (root / "manifests/folders/custom.txt").read_text().strip() == "":
-              raise SystemExit("The Phase 2 custom manifest placeholder must be present")
-          with (root / "user-template.toml.example").open("rb") as handle:
-              template = tomllib.load(handle)
-          user_entry = template["theme"]["templates"]["user"]["adwaita_icons"]
-          for key in ("input_path", "output_path", "post_hook", "undo_hook"):
-              if not user_entry.get(key):
-                  raise SystemExit(f"Missing user-template setting: {key}")
-          print(f"Validated {len(entries)} standard folder entries and Noctalia user-template TOML.")
-          PY
+          import xml.etree.ElementTree as ET
 
+          root = pathlib.Path(".")
+          assets = root / "noctalia/assets"
+          svg_files = sorted(assets.rglob("*.svg"))
+          if not svg_files:
+              raise SystemExit("No bundled SVG assets found")
+          for path in svg_files:
+              ET.parse(path)
+
+          alias_file = root / "noctalia/manifests/mimetypes/aliases.txt"
+          mime_dir = assets / "mimetypes"
+          seen = set()
+          for number, raw in enumerate(alias_file.read_text().splitlines(), 1):
+              line = raw.strip()
+              if not line or line.startswith("#"):
+                  continue
+              parts = line.split()
+              if len(parts) != 2:
+                  raise SystemExit(f"{alias_file}:{number}: expected alias.svg target.svg")
+              alias, target = parts
+              if alias in seen:
+                  raise SystemExit(f"{alias_file}:{number}: duplicate alias {alias}")
+              seen.add(alias)
+              if pathlib.Path(alias).name != alias or pathlib.Path(target).name != target:
+                  raise SystemExit(f"{alias_file}:{number}: aliases must be plain filenames")
+              if not (mime_dir / target).is_file():
+                  raise SystemExit(f"{alias_file}:{number}: missing target {target}")
+
+          with (root / "noctalia/user-template.toml.example").open("rb") as handle:
+              template = tomllib.load(handle)
+          entry = template["theme"]["templates"]["user"]["adwaita_icons"]
+          for key in ("input_path", "output_path", "post_hook"):
+              if not entry.get(key):
+                  raise SystemExit(f"Missing user template field: {key}")
+          if entry.get("hook_async") is not False:
+              raise SystemExit("Theme build hook must run synchronously")
+          if not (assets / "LICENSE").is_file():
+              raise SystemExit("Bundled GPL-3.0 license is missing")
+          print(f"Validated {len(svg_files)} bundled SVGs and {len(seen)} MIME aliases.")
+          PY
       - name: Check whitespace errors
         run: git diff --check
-
       - name: Build release packages
-        run: bash scripts/package.sh "ci-${GITHUB_SHA::7}"
-
+        run: bash scripts/package.sh ci
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: adwaita-icons-noctalia-${{ github.sha }}
+          name: adwaita-noctalia
           path: |
             dist/*.tar.gz
             dist/*.zip

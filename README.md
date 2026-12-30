@@ -1,61 +1,51 @@
-# Adwaita Icons
+# Adwaita-Noctalia
 
-Dynamic accent-color folder icons for the Adwaita icon theme, integrated through a Noctalia user template.
+A dynamically generated Adwaita icon-theme overlay that follows Noctalia's active primary accent. The icon theme is generated from the current HEX value; no fixed color variants are shipped.
 
-## First release: standard folders
+## Coverage
 
-The first version reads Noctalia's rendered accent HEX and creates a user-level `Adwaita-Noctalia` icon-theme overlay. It recolors an explicit list of standard folder SVGs from the Adwaita theme installed on the user's machine. Other icons inherit from the original Adwaita theme.
+| Context | Source | Behavior |
+|---|---|---|
+| Places | Installed Adwaita `scalable/places/` | Recursively scans SVGs and emits only those containing allow-listed accent colors. |
+| Status | Installed Adwaita `scalable/status/` | Same scan-and-overlay behavior as Places. |
+| Applications | Pinned Adwaita-Colors blue SVGs | Recolors mapped tokens and copies valid SVGs unchanged where needed. |
+| Mimetypes | Pinned Adwaita-Colors blue SVGs | Recolors mapped tokens and creates safe relative aliases when target icons exist. |
 
-- Arbitrary HEX accent colors; no preset palette selection.
-- Six-tone mapping keeps the folder's light/dark shading.
-- Only manifest-listed SVGs are touched.
-- No root privileges; the system icon theme remains unchanged.
-- Optional GSettings activation and GTK icon-cache refresh.
-- Safe replacement marker and an undo hook.
-- GitHub Actions tests, build artifacts, and tagged releases.
+The system Adwaita theme is never modified or copied wholesale. Places semantic exceptions are recorded in `noctalia/manifests/skip-icons.txt`; aliases are recorded in `noctalia/manifests/mimetypes/aliases.txt`. Other icons fall back through `Inherits=Adwaita,hicolor`.
 
-Branded/custom folders, application icons, status icons, and mimetypes are outside Phase 1.
+## Color mapping
 
-## Requirements
+The six original Adwaita source anchors remain unchanged: `#3f8ae5`, `#438de6`, `#62a0ea`, `#a4caee`, `#afd4ff`, and `#c0d5ea`. The explicit extension covers blue accents used by the bundled source SVGs; other brand and semantic colors are not added to the allow-list. Hue follows Noctalia while saturation and lightness offsets are retained with the existing HSL anchor-offset algorithm.
 
-Linux, installed Adwaita icon theme, Bash, Python 3.9+, and optionally `gtk-update-icon-cache` and GSettings.
+## Noctalia user template
 
-## Install as a Noctalia user template
-
-New catalog integrations with executable hooks require Noctalia maintainer approval, so this project is initially distributed as a user template.
-
-1. Clone the repository to a stable path:
-
-   ```sh
-   git clone https://github.com/KangNguyenn/adwaita-icons.git \
-     "$HOME/.local/share/noctalia-user-templates/adwaita-icons"
-   ```
-
+1. Clone this repository to `$XDG_DATA_HOME/noctalia-user-templates/adwaita-icons` (default: `~/.local/share/noctalia-user-templates/adwaita-icons`).
 2. Merge `noctalia/user-template.toml.example` into `~/.config/noctalia/config.toml`.
-3. Enable `adwaita_icons` in Noctalia Settings → Templates.
-4. Change or re-apply your Noctalia theme. The hook reads the rendered color file and rebuilds the icon theme.
+3. Enable the `adwaita_icons` user template in Noctalia Settings → Templates.
+4. Noctalia renders `noctalia/colors.txt.template` to the configured cache path; its synchronous post-hook builds and installs the overlay after the accent changes.
 
-See [noctalia/README.md](noctalia/README.md) for requirements, installation behavior, manual use, and undo instructions.
+Noctalia v5.8.0 user-template entries expose `post_hook` but not `undo_hook`. The supplied `noctalia/undo.sh` is therefore run manually when uninstalling. This project is not submitted to the community catalog while the integration is user-template-only.
 
-## Development
+See [the integration guide](noctalia/README.md) for installation paths, safety behavior, manual build and undo instructions.
+
+## Requirements and tests
+
+Linux, Bash, Python 3.9+, and an installed Adwaita icon theme. GSettings and `gtk-update-icon-cache` are optional.
 
 ```sh
+python3 -m compileall -q noctalia/scripts tests
 python3 -m unittest discover -s tests -v
 bash tests/test_build.sh
 bash tests/test_apply.sh
-bash scripts/package.sh 0.1.0
+shellcheck noctalia/apply.sh noctalia/undo.sh noctalia/scripts/*.sh tests/*.sh scripts/*.sh
 ```
 
-GitHub Actions runs lint and integration tests on pushes and pull requests, then uploads ZIP/TAR.GZ artifacts. Pushing a `v*` tag runs the release workflow and creates a GitHub Release with archives and SHA256 checksums.
+GitHub Actions runs Python, multi-context build, integration, ShellCheck, TOML, SVG and alias validation on pushes and pull requests. The workflow also builds ZIP/TAR.GZ packages and SHA256 checksums.
 
-## Phase 2 extension point
+## Bundled source and license
 
-`noctalia/manifests/folders/standard.txt` is the Phase 1 input list. `custom.txt` is reserved for branded/custom folder SVGs. Phase 2 can add its source assets and populate that manifest while reusing the same color engine, SVG recolorer, Noctalia hooks, and installer.
+Bundled apps and mimetype SVGs are copied from the blue variant of [dpejoh/Adwaita-Colors](https://github.com/dpejoh/Adwaita-Colors) at revision [`4bc0052caac32d594b8aac49ce713d4f7a771615`](https://github.com/dpejoh/Adwaita-Colors/tree/4bc0052caac32d594b8aac49ce713d4f7a771615). See [asset attribution](noctalia/assets/README.md) and the bundled GPL-3.0 license.
 
-## Acknowledgements
+## License
 
-- [Adwaita Colors](https://github.com/dpejoh/Adwaita-Colors) for the six-color accent palette and recoloring approach.
-- [GNOME Adwaita icon theme](https://github.com/GNOME/adwaita-icon-theme) for the SVG assets read from the user's installed theme.
-- [Noctalia community templates](https://github.com/noctalia-dev/community-templates) for template conventions.
-
-This project does not redistribute GNOME icon assets; it reads them from the user's installed Adwaita theme.
+GPL-3.0. See [LICENSE](LICENSE).
