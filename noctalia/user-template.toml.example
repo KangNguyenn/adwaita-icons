@@ -1,7 +1,9 @@
-# Merge this table into ~/.config/noctalia/config.toml.
-# Adjust the clone path if you keep the repository somewhere else.
+# Noctalia user template. Merge into ~/.config/noctalia/config.toml.
+# The template emits the active primary accent as one #RRGGBB line.
+# For another checkout location, adjust input_path and post_hook paths.
+# Noctalia v5.8.0 user templates do not expose undo_hook; run noctalia/undo.sh manually.
 [theme.templates.user.adwaita_icons]
-input_path = "~/.local/share/noctalia-user-templates/adwaita-icons/noctalia/colors"
+input_path = "$XDG_DATA_HOME/noctalia-user-templates/adwaita-icons/noctalia/colors.txt.template"
 output_path = "$XDG_CACHE_HOME/noctalia/adwaita-icons/colors-final"
-post_hook = "bash \"$HOME/.local/share/noctalia-user-templates/adwaita-icons/noctalia/apply.sh\""
-   undo_hook = "bash \"$HOME/.local/share/noctalia-user-templates/adwaita-icons/noctalia/undo.sh\""
+post_hook = "bash \"$(printenv XDG_DATA_HOME || printf %s \"$HOME/.local/share\")/noctalia-user-templates/adwaita-icons/noctalia/apply.sh\""
+hook_async = false

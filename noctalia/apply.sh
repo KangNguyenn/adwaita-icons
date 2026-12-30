@@ -5,6 +5,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
 color_file="${NOCTALIA_ADWAITA_COLOR_FILE:-$cache_home/noctalia/adwaita-icons/colors-final}"
 work_root="$cache_home/noctalia/adwaita-icons"
+assets_dir="${ADWAITA_NOCTALIA_ASSETS_DIR:-$script_dir/assets}"
 
 if [[ ! -f "$color_file" ]]; then
   echo "Noctalia accent output not found: $color_file" >&2
@@ -24,12 +25,18 @@ if [[ -n "$adwaita_dir" ]]; then
     exit 1
   }
 else
-  for candidate in \
-    "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Adwaita" \
-    "$HOME/.icons/Adwaita" \
-    /usr/local/share/icons/Adwaita \
-    /usr/share/icons/Adwaita \
-    /var/usr/local/share/icons/Adwaita; do
+  candidates=(
+    "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Adwaita"
+    "$HOME/.icons/Adwaita"
+    /usr/local/share/icons/Adwaita
+    /usr/share/icons/Adwaita
+    /var/usr/local/share/icons/Adwaita
+  )
+  IFS=: read -r -a data_dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr}"
+  for data_dir in "${data_dirs[@]}"; do
+    [[ -n "$data_dir" ]] && candidates+=("$data_dir/icons/Adwaita")
+  done
+  for candidate in "${candidates[@]}"; do
     if [[ -d "$candidate/scalable/places" ]]; then
       adwaita_dir="$candidate"
       break
@@ -38,7 +45,7 @@ else
 fi
 
 if [[ -z "$adwaita_dir" ]]; then
-  echo "Could not find the installed Adwaita icon theme (expected scalable/places/)." >&2
+  echo "Could not find installed Adwaita icons (expected scalable/places/)." >&2
   echo "Install adwaita-icon-theme or set ADWAITA_ICON_DIR." >&2
   exit 1
 fi
@@ -50,8 +57,10 @@ trap cleanup EXIT
 
 python3 "$script_dir/scripts/color.py" "$accent" --output "$work_dir/mapping.json"
 bash "$script_dir/scripts/build-theme.sh" \
-  --source-places "$adwaita_dir/scalable/places" \
-  --manifest "${ADWAITA_NOCTALIA_MANIFEST:-$script_dir/manifests/folders/standard.txt}" \
+  --source-theme "$adwaita_dir" \
+  --assets-dir "$assets_dir" \
+  --skip-list "${ADWAITA_NOCTALIA_SKIP_LIST:-$script_dir/manifests/skip-icons.txt}" \
+  --alias-file "${ADWAITA_NOCTALIA_ALIAS_FILE:-$script_dir/manifests/mimetypes/aliases.txt}" \
   --mapping "$work_dir/mapping.json" \
   --output "$work_dir/Adwaita-Noctalia"
 bash "$script_dir/scripts/install-theme.sh" "$work_dir/Adwaita-Noctalia"
