@@ -31,6 +31,8 @@ EXTENDED_SOURCE_COLORS = (
     "#98c1f1",  # light highlight (executable mimetype)
     "#99c1f1",  # light highlight (model mimetype)
     "#1c71d8",  # Nautilus icon accent stripe in the pinned blue asset
+    "#b3d3f9",  # light accent tint in bundled HTML/web globe icons
+    "#d7e8fc",  # pale accent highlight in bundled HTML/web globe icons
 )
 ALL_SOURCE_COLORS = tuple(dict.fromkeys(SOURCE_COLORS + EXTENDED_SOURCE_COLORS))
 REFERENCE_COLOR = "#438de6"

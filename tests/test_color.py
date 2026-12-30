@@ -41,6 +41,8 @@ class ColorTests(unittest.TestCase):
     def test_semantic_blue_and_brand_colors_are_not_mapped(self):
         self.assertNotIn("#306998", color.ALL_SOURCE_COLORS)  # Python brand blue
         self.assertIn("#1c71d8", color.ALL_SOURCE_COLORS)  # Nautilus accent stripe
+        self.assertIn("#b3d3f9", color.ALL_SOURCE_COLORS)  # HTML/web globe accent tint
+        self.assertIn("#d7e8fc", color.ALL_SOURCE_COLORS)  # HTML/web globe highlight
         self.assertNotIn("#cb2b31", color.ALL_SOURCE_COLORS)
 
     def test_different_accents_produce_different_palettes(self):
