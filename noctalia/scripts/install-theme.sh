@@ -60,11 +60,14 @@ fi
 # Never replace an unrelated icon theme. Save the original value only once.
 if [[ "${ADWAITA_NOCTALIA_DISABLE_GSETTINGS:-0}" != "1" ]] && command -v gsettings >/dev/null 2>&1 && \
    gsettings list-schemas 2>/dev/null | grep -Fxq 'org.gnome.desktop.interface'; then
+  current=""
   if current_raw="$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" && [[ -n "$current_raw" ]]; then
     current="${current_raw#\'}"; current="${current%\'}"
   fi
   saved=""
-  [[ -f "$state_file" ]] && IFS= read -r saved < "$state_file" || true
+  if [[ -f "$state_file" ]]; then
+    IFS= read -r saved < "$state_file" || true
+  fi
   if [[ "$current" == "Adwaita" && -z "$saved" ]]; then
     printf '%s\n' "$current" > "$state_file"
     chmod 600 "$state_file"
