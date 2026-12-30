@@ -1,0 +1,13 @@
+# Standard folder icons from Adwaita/scalable/places.
+# Keep this manifest explicit: no wildcards, network icons, trash icons, or user-place icons.
+folder.svg
+folder-documents.svg
+folder-download.svg
+folder-drag-accept.svg
+folder-music.svg
+folder-pictures.svg
+folder-projects.svg
+folder-publicshare.svg
+folder-remote.svg
+folder-templates.svg
+folder-videos.svg

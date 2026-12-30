@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install --yes shellcheck
+
+      - name: Check Python syntax
+        run: python -m compileall -q noctalia/scripts tests
+
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run theme build test
+        run: bash tests/test_build.sh
+
+      - name: Run apply/undo integration test
+        run: bash tests/test_apply.sh
+
+      - name: Lint shell scripts
+        run: shellcheck noctalia/apply.sh noctalia/undo.sh noctalia/scripts/*.sh tests/*.sh scripts/*.sh
+
+      - name: Validate template TOML and required files
+        run: |
+          python - <<'PY'
+          import pathlib
+          import tomllib
+          root = pathlib.Path("noctalia")
+          required = [
+              "colors", "README.md", "apply.sh", "undo.sh",
+              "scripts/color.py", "scripts/svg-recolor.py",
+              "scripts/build-theme.sh", "scripts/install-theme.sh",
+              "user-template.toml.example",
+              "manifests/folders/standard.txt",
+              "manifests/folders/custom.txt",
+          ]
+          missing = [item for item in required if not (root / item).is_file()]
+          if missing:
+              raise SystemExit(f"Missing Noctalia files: {missing}")
+          manifest = (root / "manifests/folders/standard.txt").read_text().splitlines()
+          entries = [
+              line.strip() for line in manifest
+              if line.strip() and not line.lstrip().startswith("#")
+          ]
+          if not entries or any("/" in item or ".." in item for item in entries):
+              raise SystemExit("Invalid standard folder manifest")
+          if (root / "manifests/folders/custom.txt").read_text().strip() == "":
+              raise SystemExit("The Phase 2 custom manifest placeholder must be present")
+          with (root / "user-template.toml.example").open("rb") as handle:
+              template = tomllib.load(handle)
+          user_entry = template["theme"]["templates"]["user"]["adwaita_icons"]
+          for key in ("input_path", "output_path", "post_hook", "undo_hook"):
+              if not user_entry.get(key):
+                  raise SystemExit(f"Missing user-template setting: {key}")
+          print(f"Validated {len(entries)} standard folder entries and Noctalia user-template TOML.")
+          PY
+
+      - name: Check whitespace errors
+        run: git diff --check
+
+      - name: Build release packages
+        run: bash scripts/package.sh "ci-${GITHUB_SHA::7}"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: adwaita-icons-noctalia-${{ github.sha }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

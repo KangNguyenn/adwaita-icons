@@ -1,0 +1,2 @@
+# Reserved for Phase 2 branded/custom folder SVGs.
+# The Phase 1 build intentionally does not consume this manifest.
