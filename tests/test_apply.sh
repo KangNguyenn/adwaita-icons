@@ -32,15 +32,22 @@ chmod +x "$mockbin/gsettings"
 export PATH="$mockbin:$PATH"
 export MOCK_GSETTINGS_STATE="$tmp/gsettings-state"
 mkdir -p "$XDG_CACHE_HOME/noctalia/adwaita-icons"
-printf '#384379\n#DEE0FF\n' > "$XDG_CACHE_HOME/noctalia/adwaita-icons/colors-final"
+printf '#384379\n#79B88C\n' > "$XDG_CACHE_HOME/noctalia/adwaita-icons/colors-final"
 bash "$root/noctalia/apply.sh"
 theme="$XDG_DATA_HOME/icons/Adwaita-Noctalia"
 [[ -f "$theme/index.theme" && -f "$theme/.adwaita-noctalia-managed" ]]
 [[ -f "$theme/scalable/apps/sample-accent.svg" ]]
 [[ -f "$theme/scalable/mimetypes/x-office-document.svg" ]]
 [[ -f "$theme/scalable/status/network-transmit-receive.svg" ]]
+# Folder keeps primary_container back tab + primary front surface.
 grep -q '#384379' "$theme/scalable/places/folder.svg"
-grep -q '#dee0ff' "$theme/scalable/places/folder.svg"
+grep -q '#79b88c' "$theme/scalable/places/folder.svg"
+# Non-folder icons use the primary (#79b88c) palette rather than primary_container (#384379).
+expected_app_primary="$(python3 "$root/noctalia/scripts/color.py" '#79B88C' | python3 -c 'import json,sys; print(json.load(sys.stdin)["mapping"]["#3584e4"])')"
+expected_status_primary="$(python3 "$root/noctalia/scripts/color.py" '#79B88C' | python3 -c 'import json,sys; print(json.load(sys.stdin)["mapping"]["#3f8ae5"])')"
+grep -q "$expected_app_primary" "$theme/scalable/apps/sample-accent.svg"
+grep -q "$expected_app_primary" "$theme/scalable/mimetypes/x-office-document.svg"
+grep -q "$expected_status_primary" "$theme/scalable/status/network-transmit-receive.svg"
 [[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Adwaita-Noctalia" ]]
 first_hash="$(sha256sum "$theme/scalable/places/folder.svg" | cut -d' ' -f1)"
 bash "$root/noctalia/apply.sh"

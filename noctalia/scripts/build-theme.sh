@@ -4,6 +4,7 @@ usage() {
   cat <<'USAGE'
 Usage: build-theme.sh --source-theme DIR --mapping FILE --output DIR [options]
   --assets-dir DIR       Bundled apps/ and mimetypes/ source (default: ../assets)
+  --icon-mapping FILE    Optional mapping for non-folder icons (apps, mimetypes, status)
   --skip-list FILE       Relative Places SVG paths to protect
   --alias-file FILE      Relative mimetype alias list (alias target per line)
   --manifest FILE        Optional Places manifest; default scans all SVGs
@@ -14,7 +15,7 @@ USAGE
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source_theme=""; source_places=""; source_status=""; source_scalable=""
 assets_dir="$script_dir/../assets"
-mapping=""; output=""
+mapping=""; icon_mapping=""; output=""
 skip_list="$script_dir/../manifests/skip-icons.txt"
 alias_file="$script_dir/../manifests/mimetypes/aliases.txt"
 manifest=""
@@ -25,6 +26,7 @@ while (($#)); do
     --source-status) source_status="${2:?missing value}"; shift 2 ;;
     --assets-dir) assets_dir="${2:?missing value}"; shift 2 ;;
     --mapping) mapping="${2:?missing value}"; shift 2 ;;
+    --icon-mapping) icon_mapping="${2:?missing value}"; shift 2 ;;
     --output) output="${2:?missing value}"; shift 2 ;;
     --skip-list) skip_list="${2:?missing value}"; shift 2 ;;
     --alias-file) alias_file="${2:?missing value}"; shift 2 ;;
@@ -35,6 +37,11 @@ while (($#)); do
 done
 [[ -n "$mapping" && -n "$output" ]] || { usage >&2; exit 2; }
 [[ -f "$mapping" ]] || { echo "Mapping file not found: $mapping" >&2; exit 1; }
+if [[ -n "$icon_mapping" ]]; then
+  [[ -f "$icon_mapping" ]] || { echo "Icon mapping file not found: $icon_mapping" >&2; exit 1; }
+else
+  icon_mapping="$mapping"
+fi
 [[ -d "$assets_dir/apps" && -d "$assets_dir/mimetypes" ]] || {
   echo "Bundled assets must contain apps/ and mimetypes/: $assets_dir" >&2; exit 1;
 }
@@ -68,12 +75,18 @@ places_args=(--source-dir "$source_places" --mapping "$mapping" --output-dir "$o
 [[ -n "$source_scalable" ]] && places_args+=(--allowed-root "$source_scalable")
 python3 "$recolor" "${places_args[@]}"
 if [[ -n "$source_status" ]]; then
-  status_args=(--source-dir "$source_status" --mapping "$mapping" --output-dir "$output/scalable/status" --skip-list "$skip_list" --allow-missing --allow-empty)
+  status_args=(--source-dir "$source_status" --mapping "$icon_mapping" --output-dir "$output/scalable/status" --skip-list "$skip_list" --allow-missing --allow-empty)
   [[ -n "$source_scalable" ]] && status_args+=(--allowed-root "$source_scalable")
   python3 "$recolor" "${status_args[@]}"
 fi
-python3 "$recolor" --source-dir "$assets_dir/apps" --mapping "$mapping" --output-dir "$output/scalable/apps" --copy-unchanged
-python3 "$recolor" --source-dir "$assets_dir/mimetypes" --mapping "$mapping" --output-dir "$output/scalable/mimetypes" --copy-unchanged
+python3 "$recolor" --source-dir "$assets_dir/apps" --mapping "$icon_mapping" --output-dir "$output/scalable/apps" --copy-unchanged
+python3 "$recolor" --source-dir "$assets_dir/mimetypes" --mapping "$icon_mapping" --output-dir "$output/scalable/mimetypes" --copy-unchanged
+if [[ "$icon_mapping" != "$mapping" && -f "$assets_dir/mimetypes/inode-directory.svg" ]]; then
+  inode_manifest="$(mktemp)"
+  trap 'rm -f -- "$inode_manifest"' EXIT
+  printf 'inode-directory.svg\n' > "$inode_manifest"
+  python3 "$recolor" --source-dir "$assets_dir/mimetypes" --manifest "$inode_manifest" --mapping "$mapping" --output-dir "$output/scalable/mimetypes" --copy-unchanged
+fi
 while read -r alias target extra; do
   [[ -z "${alias:-}" || "$alias" == \#* ]] && continue
   [[ -z "${extra:-}" ]] || { echo "Invalid alias entry: $alias $target $extra" >&2; exit 2; }

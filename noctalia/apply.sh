@@ -51,15 +51,19 @@ work_dir="$(mktemp -d "$work_root/build.XXXXXX")"
 cleanup() { rm -rf -- "$work_dir"; }
 trap cleanup EXIT
 color_args=("$accent" --output "$work_dir/mapping.json")
+build_args=(
+  --source-theme "$adwaita_dir"
+  --assets-dir "$assets_dir"
+  --skip-list "${ADWAITA_NOCTALIA_SKIP_LIST:-$script_dir/manifests/skip-icons.txt}"
+  --alias-file "${ADWAITA_NOCTALIA_ALIAS_FILE:-$script_dir/manifests/mimetypes/aliases.txt}"
+  --mapping "$work_dir/mapping.json"
+  --output "$work_dir/Adwaita-Noctalia"
+)
 if [[ -n "$front_color" ]]; then
   color_args+=(--front-color "$front_color")
+  python3 "$script_dir/scripts/color.py" "$front_color" --output "$work_dir/icon-mapping.json"
+  build_args+=(--icon-mapping "$work_dir/icon-mapping.json")
 fi
 python3 "$script_dir/scripts/color.py" "${color_args[@]}"
-bash "$script_dir/scripts/build-theme.sh" \
-  --source-theme "$adwaita_dir" \
-  --assets-dir "$assets_dir" \
-  --skip-list "${ADWAITA_NOCTALIA_SKIP_LIST:-$script_dir/manifests/skip-icons.txt}" \
-  --alias-file "${ADWAITA_NOCTALIA_ALIAS_FILE:-$script_dir/manifests/mimetypes/aliases.txt}" \
-  --mapping "$work_dir/mapping.json" \
-  --output "$work_dir/Adwaita-Noctalia"
+bash "$script_dir/scripts/build-theme.sh" "${build_args[@]}"
 bash "$script_dir/scripts/install-theme.sh" "$work_dir/Adwaita-Noctalia"
