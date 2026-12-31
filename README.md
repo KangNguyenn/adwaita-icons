@@ -15,6 +15,17 @@ Instead of shipping fixed color variants, it builds a lightweight `Adwaita-Nocta
 
 ## Install
 
+Quick install:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/KangNguyenn/adwaita-icons/main/install.sh | bash
+```
+
+Then reload Noctalia (or re-apply your wallpaper / color scheme) to generate and activate the `Adwaita-Noctalia` icon theme automatically.
+
+<details>
+<summary>Manual install</summary>
+
 1. Clone the repository into your Noctalia user templates folder:
 
    ```sh
@@ -32,15 +43,17 @@ Instead of shipping fixed color variants, it builds a lightweight `Adwaita-Nocta
    hook_async = false
    ```
 
-3. Save the file and reload Noctalia (or re-apply your wallpaper / color scheme) to generate and activate the `Adwaita-Noctalia` icon theme automatically.
+3. Save the file and reload Noctalia (or re-apply your wallpaper / color scheme).
+
+</details>
 
 ## Uninstall
 
-Remove the `[theme.templates.user.adwaita_icons]` block from `~/.config/noctalia/config.toml`, then run the cleanup script:
-
 ```sh
-bash "${XDG_DATA_HOME:-$HOME/.local/share}/noctalia-user-templates/adwaita-icons/noctalia/undo.sh"
+curl -fsSL https://raw.githubusercontent.com/KangNguyenn/adwaita-icons/main/install.sh | bash -s -- --uninstall
 ```
+
+Or if you cloned the repository locally, run `./install.sh --uninstall`.
 
 See [noctalia/README.md](noctalia/README.md) for manual builds and extra options.
 

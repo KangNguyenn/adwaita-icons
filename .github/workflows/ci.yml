@@ -30,8 +30,10 @@ jobs:
         run: bash tests/test_build.sh
       - name: Run apply/undo integration test
         run: bash tests/test_apply.sh
+      - name: Run install/uninstall test
+        run: bash tests/test_install.sh
       - name: Lint shell scripts
-        run: shellcheck noctalia/apply.sh noctalia/undo.sh noctalia/scripts/*.sh tests/*.sh scripts/*.sh
+        run: shellcheck install.sh noctalia/apply.sh noctalia/undo.sh noctalia/scripts/*.sh tests/*.sh scripts/*.sh
       - name: Validate SVG, MIME aliases, and Noctalia template
         run: |
           python - <<'PY'
