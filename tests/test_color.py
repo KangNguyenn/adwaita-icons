@@ -50,6 +50,16 @@ class ColorTests(unittest.TestCase):
         green = color.build_mapping("#79B88C")["mapping"]
         self.assertNotEqual(pink, green)
 
+    def test_front_color_overrides_front_surface_token(self):
+        result = color.build_mapping("#384379", front_color="#DEE0FF")
+        self.assertEqual(result["mapping"]["#438de6"], "#384379")
+        self.assertEqual(result["mapping"]["#a4caee"], "#dee0ff")
+        self.assertEqual(result["front_color"], "#dee0ff")
+
+    def test_invalid_front_color_raises(self):
+        with self.assertRaises(ValueError):
+            color.build_mapping("#384379", front_color="not-a-hex")
+
 
 if __name__ == "__main__":
     unittest.main()

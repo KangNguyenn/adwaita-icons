@@ -10,9 +10,14 @@ if [[ ! -f "$color_file" ]]; then
   echo "Enable the template and verify its output_path points to this file." >&2
   exit 1
 fi
-accent="$(head -n 1 "$color_file" | tr -d '[:space:]')"
+accent="$(sed -n '1p' "$color_file" | tr -d '[:space:]')"
 if [[ ! "$accent" =~ ^#?[[:xdigit:]]{6}$ ]]; then
   echo "Invalid accent color in $color_file: ${accent:-<empty>} (expected #RRGGBB)" >&2
+  exit 1
+fi
+front_color="$(sed -n '2p' "$color_file" | tr -d '[:space:]')"
+if [[ -n "$front_color" && ! "$front_color" =~ ^#?[[:xdigit:]]{6}$ ]]; then
+  echo "Invalid front surface color in $color_file: $front_color (expected #RRGGBB)" >&2
   exit 1
 fi
 adwaita_dir="${ADWAITA_ICON_DIR:-}"
@@ -45,7 +50,11 @@ mkdir -p "$work_root"
 work_dir="$(mktemp -d "$work_root/build.XXXXXX")"
 cleanup() { rm -rf -- "$work_dir"; }
 trap cleanup EXIT
-python3 "$script_dir/scripts/color.py" "$accent" --output "$work_dir/mapping.json"
+color_args=("$accent" --output "$work_dir/mapping.json")
+if [[ -n "$front_color" ]]; then
+  color_args+=(--front-color "$front_color")
+fi
+python3 "$script_dir/scripts/color.py" "${color_args[@]}"
 bash "$script_dir/scripts/build-theme.sh" \
   --source-theme "$adwaita_dir" \
   --assets-dir "$assets_dir" \

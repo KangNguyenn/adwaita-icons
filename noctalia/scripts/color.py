@@ -36,6 +36,7 @@ EXTENDED_SOURCE_COLORS = (
 )
 ALL_SOURCE_COLORS = tuple(dict.fromkeys(SOURCE_COLORS + EXTENDED_SOURCE_COLORS))
 REFERENCE_COLOR = "#438de6"
+FRONT_SURFACE_COLOR = "#a4caee"
 HEX_RE = re.compile(r"^#?[0-9a-fA-F]{6}$")
 
 
@@ -66,11 +67,13 @@ def hsl_to_hex(hue: float, saturation: float, lightness: float) -> str:
     return "#" + "".join(f"{round(channel * 255):02x}" for channel in rgb)
 
 
-def build_mapping(accent: str) -> dict[str, Any]:
+def build_mapping(accent: str, front_color: str | None = None) -> dict[str, Any]:
     """Shift accent hue and retain each source color's HSL offsets.
 
     The original six mappings are calculated with the original algorithm and
     reference anchor. Extending the source list does not alter those results.
+    When ``front_color`` is provided (e.g. Material 3 ``on_primary_container``),
+    it directly overrides the front folder surface token (``#a4caee``).
     """
     accent = normalize_hex(accent)
     target_h, target_s, target_l = hex_to_hsl(accent)
@@ -84,21 +87,28 @@ def build_mapping(accent: str) -> dict[str, Any]:
         new_l = clamp(target_l + (source_l - ref_l), 0.08, 0.94)
         mapping[source] = hsl_to_hex(target_h, new_s, new_l)
 
-    return {
+    result: dict[str, Any] = {
         "schema_version": 1,
         "accent": accent,
         "algorithm": "hsl-anchor-offset-v1",
         "mapping": mapping,
     }
+    if front_color is not None:
+        normalized_front = normalize_hex(front_color)
+        mapping[FRONT_SURFACE_COLOR] = normalized_front
+        result["front_color"] = normalized_front
+
+    return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("accent", help="Accent color in #RRGGBB or RRGGBB form")
+    parser.add_argument("--front-color", help="Optional override for the front folder surface (#a4caee)")
     parser.add_argument("--output", type=Path, help="Write JSON mapping to this path (stdout if omitted)")
     args = parser.parse_args()
     try:
-        result = build_mapping(args.accent)
+        result = build_mapping(args.accent, front_color=args.front_color)
     except ValueError as exc:
         print(f"color.py: error: {exc}", file=sys.stderr)
         return 2

@@ -32,13 +32,15 @@ chmod +x "$mockbin/gsettings"
 export PATH="$mockbin:$PATH"
 export MOCK_GSETTINGS_STATE="$tmp/gsettings-state"
 mkdir -p "$XDG_CACHE_HOME/noctalia/adwaita-icons"
-printf '#79B88C\n' > "$XDG_CACHE_HOME/noctalia/adwaita-icons/colors-final"
+printf '#384379\n#DEE0FF\n' > "$XDG_CACHE_HOME/noctalia/adwaita-icons/colors-final"
 bash "$root/noctalia/apply.sh"
 theme="$XDG_DATA_HOME/icons/Adwaita-Noctalia"
 [[ -f "$theme/index.theme" && -f "$theme/.adwaita-noctalia-managed" ]]
 [[ -f "$theme/scalable/apps/sample-accent.svg" ]]
 [[ -f "$theme/scalable/mimetypes/x-office-document.svg" ]]
 [[ -f "$theme/scalable/status/network-transmit-receive.svg" ]]
+grep -q '#384379' "$theme/scalable/places/folder.svg"
+grep -q '#dee0ff' "$theme/scalable/places/folder.svg"
 [[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Adwaita-Noctalia" ]]
 first_hash="$(sha256sum "$theme/scalable/places/folder.svg" | cut -d' ' -f1)"
 bash "$root/noctalia/apply.sh"
