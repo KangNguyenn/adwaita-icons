@@ -65,6 +65,14 @@ bash "$root/noctalia/undo.sh"
 [[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Papirus" ]]
 [[ ! -e "$theme" ]]
 
+# Applying from a non-Adwaita theme switches automatically and undo restores it.
+printf 'Papirus-Dark\n' > "$MOCK_GSETTINGS_STATE"
+bash "$root/noctalia/apply.sh"
+[[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Adwaita-Noctalia" ]]
+bash "$root/noctalia/undo.sh"
+[[ "$(cat "$MOCK_GSETTINGS_STATE")" == "Papirus-Dark" ]]
+[[ ! -e "$theme" ]]
+
 # Never replace an existing theme that is not marked as owned by this project.
 mkdir -p "$theme"
 printf 'keep me\n' > "$theme/user-owned.txt"

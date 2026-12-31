@@ -57,7 +57,8 @@ else
   echo "Note: gtk-update-icon-cache not found; the theme is installed without a generated cache." >&2
 fi
 
-# Never replace an unrelated icon theme. Save the original value only once.
+# Automatically activate Adwaita-Noctalia via GSettings, saving the original
+# icon theme once so undo.sh can restore it later.
 if [[ "${ADWAITA_NOCTALIA_DISABLE_GSETTINGS:-0}" != "1" ]] && command -v gsettings >/dev/null 2>&1 && \
    gsettings list-schemas 2>/dev/null | grep -Fxq 'org.gnome.desktop.interface'; then
   current=""
@@ -68,17 +69,16 @@ if [[ "${ADWAITA_NOCTALIA_DISABLE_GSETTINGS:-0}" != "1" ]] && command -v gsettin
   if [[ -f "$state_file" ]]; then
     IFS= read -r saved < "$state_file" || true
   fi
-  if [[ "$current" == "Adwaita" && -z "$saved" ]]; then
+  if [[ -n "$current" && "$current" != "Adwaita-Noctalia" && -z "$saved" ]]; then
     printf '%s\n' "$current" > "$state_file"
     chmod 600 "$state_file"
-    saved="$current"
   fi
-  if [[ "$current" == "Adwaita" || ( "$current" == "Adwaita-Noctalia" && "$saved" == "Adwaita" ) ]]; then
-    gsettings set org.gnome.desktop.interface icon-theme 'Adwaita-Noctalia' 2>/dev/null || \
-      echo "Warning: could not switch the GSettings icon theme; select Adwaita-Noctalia manually." >&2
-  else
-    echo "Leaving the current icon theme unchanged: ${current:-unknown}. Select Adwaita-Noctalia manually if desired."
+  if [[ "$current" == "Adwaita-Noctalia" ]]; then
+    # Briefly toggle so running GTK apps reload the newly recolored icons.
+    gsettings set org.gnome.desktop.interface icon-theme 'Adwaita' 2>/dev/null || true
   fi
+  gsettings set org.gnome.desktop.interface icon-theme 'Adwaita-Noctalia' 2>/dev/null || \
+    echo "Warning: could not switch the GSettings icon theme; select Adwaita-Noctalia manually." >&2
 else
   echo "GSettings integration is unavailable or disabled; select Adwaita-Noctalia manually if desired."
 fi

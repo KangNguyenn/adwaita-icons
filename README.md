@@ -32,9 +32,7 @@ Instead of shipping fixed color variants, it builds a lightweight `Adwaita-Nocta
    hook_async = false
    ```
 
-3. Save the file and reload Noctalia (or re-apply your wallpaper / color scheme) to generate the icon theme.
-
-> **Note:** If you currently use another icon theme (like Papirus), the installer will not override it — select `Adwaita-Noctalia` manually in your desktop settings.
+3. Save the file and reload Noctalia (or re-apply your wallpaper / color scheme) to generate and activate the `Adwaita-Noctalia` icon theme automatically.
 
 ## Uninstall
 
