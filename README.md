@@ -32,13 +32,13 @@ Instead of shipping fixed color variants, it builds a lightweight `Adwaita-Nocta
    hook_async = false
    ```
 
-3. Open **Noctalia Settings → Templates** and enable `adwaita_icons`.
+3. Save the file and reload Noctalia (or re-apply your wallpaper / color scheme) to generate the icon theme.
 
 > **Note:** If you currently use another icon theme (like Papirus), the installer will not override it — select `Adwaita-Noctalia` manually in your desktop settings.
 
 ## Uninstall
 
-Disable `adwaita_icons` in Noctalia, then run the cleanup script (Noctalia user templates do not run an automatic undo hook):
+Remove the `[theme.templates.user.adwaita_icons]` block from `~/.config/noctalia/config.toml`, then run the cleanup script:
 
 ```sh
 bash "${XDG_DATA_HOME:-$HOME/.local/share}/noctalia-user-templates/adwaita-icons/noctalia/undo.sh"

@@ -21,7 +21,7 @@ This folder contains the Noctalia user template that generates and installs the 
    hook_async = false
    ```
 
-3. Enable `adwaita_icons` in **Noctalia Settings → Templates**.
+3. Save the file and reload Noctalia (or re-apply your wallpaper / color scheme).
 
 Whenever Noctalia updates your wallpaper or color scheme, the theme is rebuilt at `~/.local/share/icons/Adwaita-Noctalia`.
 
@@ -32,7 +32,7 @@ Whenever Noctalia updates your wallpaper or color scheme, the theme is rebuilt a
 
 ## Uninstall
 
-Noctalia user templates do not currently run an automatic undo hook. Disable the template in Noctalia and run:
+Remove the `[theme.templates.user.adwaita_icons]` block from `~/.config/noctalia/config.toml`, then run:
 
 ```sh
 bash "${XDG_DATA_HOME:-$HOME/.local/share}/noctalia-user-templates/adwaita-icons/noctalia/undo.sh"
