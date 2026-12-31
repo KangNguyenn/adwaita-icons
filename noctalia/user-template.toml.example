@@ -1,5 +1,5 @@
 # Noctalia user template. Merge into ~/.config/noctalia/config.toml.
-# The template emits Noctalia's wallpaper-extracted source color (not its derived primary role).
+# The template emits the active primary_container role as one #RRGGBB line.
 # For another checkout location, adjust input_path and post_hook paths.
 # Noctalia v5.8.0 user templates do not expose undo_hook; run noctalia/undo.sh manually.
 [theme.templates.user.adwaita_icons]

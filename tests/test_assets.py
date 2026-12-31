@@ -24,10 +24,9 @@ class BundledAssetTests(unittest.TestCase):
                 root = ET.parse(path).getroot()
                 self.assertEqual(root.tag.rsplit("}", 1)[-1], "svg")
 
-    def test_noctalia_template_uses_source_color_not_primary(self):
+    def test_noctalia_template_uses_primary_container(self):
         template = (ROOT / "noctalia" / "colors.txt.template").read_text(encoding="utf-8")
-        self.assertEqual(template.strip(), "{{ colors.source_color.default.hex }}")
-        self.assertNotIn("colors.primary", template)
+        self.assertEqual(template.strip(), "{{ colors.primary_container.default.hex }}")
 
     def test_all_alias_targets_exist(self):
         mime_dir = ASSETS / "mimetypes"

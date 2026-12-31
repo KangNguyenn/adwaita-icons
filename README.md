@@ -1,6 +1,6 @@
 # Adwaita-Noctalia
 
-A dynamically generated Adwaita icon-theme overlay that follows Noctalia's original wallpaper-extracted `source_color`, rather than its derived `primary` role. The icon theme is generated from the current HEX value; no fixed color variants are shipped.
+A dynamically generated Adwaita icon-theme overlay that follows Noctalia's generated Material 3 `primary_container` role. The icon theme is generated from the current HEX value; no fixed color variants are shipped.
 
 ## Coverage
 
@@ -22,7 +22,7 @@ The six original Adwaita source anchors remain unchanged: `#3f8ae5`, `#438de6`, 
 1. Clone this repository to `$XDG_DATA_HOME/noctalia-user-templates/adwaita-icons` (default: `~/.local/share/noctalia-user-templates/adwaita-icons`).
 2. Merge `noctalia/user-template.toml.example` into `~/.config/noctalia/config.toml`.
 3. Enable the `adwaita_icons` user template in Noctalia Settings → Templates.
-4. Noctalia renders `noctalia/colors.txt.template` to the configured cache path; it reads `colors.source_color.default.hex`, the source seed extracted from the wallpaper before Material 3 derives `primary`. This requires a wallpaper-generated palette. Its synchronous post-hook builds and installs the overlay after the source color changes.
+4. Noctalia renders `noctalia/colors.txt.template` to the configured cache path; it reads `colors.primary_container.default.hex`, the Material 3 container role generated from the active palette. Its synchronous post-hook builds and installs the overlay after the source color changes.
 
 Noctalia v5.8.0 user-template entries expose `post_hook` but not `undo_hook`. The supplied `noctalia/undo.sh` is therefore run manually when uninstalling. This project is not submitted to the community catalog while the integration is user-template-only.
 

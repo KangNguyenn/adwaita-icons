@@ -1,6 +1,6 @@
 # Adwaita-Noctalia — user-template integration
 
-This integration creates a user-level icon-theme overlay from Noctalia's original wallpaper-extracted `source_color`, before Material 3 derives the `primary` role. It is intentionally distributed as a **user template** first, not a community-catalog entry.
+This integration creates a user-level icon-theme overlay from Noctalia's Material 3 `primary_container` role. It is intentionally distributed as a **user template** first, not a community-catalog entry.
 
 > Noctalia v5.8.0 documents `undo_hook` for community templates, but user-template entries expose `pre_hook` and `post_hook` only. As this integration remains a user template, automatic disable-time undo is not supported by Noctalia. Run `undo.sh` manually when uninstalling.
 
@@ -32,11 +32,11 @@ post_hook = "bash \"$(printenv XDG_DATA_HOME || printf %s \"$HOME/.local/share\"
 hook_async = false
 ```
 
-Enable `adwaita_icons` under Noctalia Settings → Templates. The template input renders `{{ colors.source_color.default.hex }}`. This token is supplied by Noctalia's wallpaper-generated palette; use a wallpaper palette source. It intentionally does not fall back to `primary`. `hook_async = false` prevents overlapping rebuilds.
+Enable `adwaita_icons` under Noctalia Settings → Templates. The template input renders `{{ colors.primary_container.default.hex }}`. This uses the generated Material 3 container role rather than the raw wallpaper seed or `primary` role. `hook_async = false` prevents overlapping rebuilds.
 
 ## Runtime and safety
 
-1. Noctalia writes the wallpaper-extracted source color (the seed used to generate its Material palette) to the configured output path.
+1. Noctalia writes the active `primary_container` color role to the configured output path.
 2. `apply.sh` validates the HEX value and locates installed Adwaita from `ADWAITA_ICON_DIR`, `XDG_DATA_HOME`, `XDG_DATA_DIRS`, and conventional locations.
 3. `color.py` creates a palette using the unchanged six anchors plus explicit upstream blue accent tokens.
 4. `build-theme.sh` scans Places and Status, processes bundled Applications and Mimetypes, and builds the four-context overlay.
