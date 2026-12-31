@@ -24,14 +24,14 @@ class BundledAssetTests(unittest.TestCase):
                 root = ET.parse(path).getroot()
                 self.assertEqual(root.tag.rsplit("}", 1)[-1], "svg")
 
-    def test_noctalia_template_uses_primary_container_and_on_primary_container(self):
+    def test_noctalia_template_uses_dark_primary_container_and_primary(self):
         template = (ROOT / "noctalia" / "colors.txt.template").read_text(encoding="utf-8")
         lines = [line.strip() for line in template.splitlines() if line.strip()]
         self.assertEqual(
             lines,
             [
-                "{{ colors.primary_container.default.hex }}",
-                "{{ colors.on_primary_container.default.hex }}",
+                "{{ colors.primary_container.dark.hex }}",
+                "{{ colors.primary.dark.hex }}",
             ],
         )
 

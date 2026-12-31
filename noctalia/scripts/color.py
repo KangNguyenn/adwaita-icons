@@ -72,7 +72,7 @@ def build_mapping(accent: str, front_color: str | None = None) -> dict[str, Any]
 
     The original six mappings are calculated with the original algorithm and
     reference anchor. Extending the source list does not alter those results.
-    When ``front_color`` is provided (e.g. Material 3 ``on_primary_container``),
+    When ``front_color`` is provided (e.g. Material 3 ``primary.dark``),
     it directly overrides the front folder surface token (``#a4caee``).
     """
     accent = normalize_hex(accent)

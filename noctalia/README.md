@@ -32,7 +32,7 @@ post_hook = "bash \"$(printenv XDG_DATA_HOME || printf %s \"$HOME/.local/share\"
 hook_async = false
 ```
 
-Enable `adwaita_icons` under Noctalia Settings → Templates. The template input renders `{{ colors.primary_container.default.hex }}` on line 1 (back tab / anchor) and `{{ colors.on_primary_container.default.hex }}` on line 2 (front folder surface `#a4caee`). This uses the generated Material 3 container roles rather than the raw wallpaper seed or `primary` role. `hook_async = false` prevents overlapping rebuilds.
+Enable `adwaita_icons` under Noctalia Settings → Templates. The template input renders `{{ colors.primary_container.dark.hex }}` on line 1 (back tab / anchor) and `{{ colors.primary.dark.hex }}` on line 2 (front folder surface `#a4caee`). Locking `.dark.hex` keeps the dark-tab / light-front folder contrast consistent across both Dark and Light modes. `hook_async = false` prevents overlapping rebuilds.
 
 ## Runtime and safety
 

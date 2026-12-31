@@ -1,2 +1,2 @@
-{{ colors.primary_container.default.hex }}
-{{ colors.on_primary_container.default.hex }}
+{{ colors.primary_container.dark.hex }}
+{{ colors.primary.dark.hex }}
